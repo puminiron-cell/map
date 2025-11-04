@@ -1,0 +1,107 @@
+import React, { useState } from "react";
+import { ComposableMap, Geographies, Geography, Marker } from "react-simple-maps";
+import { motion, AnimatePresence } from "framer-motion";
+
+const geoUrl = "https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json";
+
+const snackData = [
+  { name: "Japan", coordinates: [138.2529, 36.2048], snack: "🍣 Sushi & Pocky", fact: "Japan is known for turning everyday snacks into artful, seasonal treats!" },
+  { name: "Mexico", coordinates: [-102.5528, 23.6345], snack: "🌮 Spicy Chips", fact: "Mexican snacks often blend sweet, spicy, and tangy flavors with chili and lime." },
+  { name: "France", coordinates: [2.2137, 46.2276], snack: "🥐 Croissants", fact: "French pastries are a cultural staple enjoyed during morning coffee breaks." },
+  { name: "India", coordinates: [78.9629, 20.5937], snack: "🍛 Masala Mix", fact: "Indian snacks reflect a rich spice heritage, with regional twists across states." },
+  { name: "USA", coordinates: [-95.7129, 37.0902], snack: "🍪 Cookies", fact: "The U.S. snack culture is famous for its innovation — from chips to chocolate bars." },
+];
+
+const SnackVoyageMap = () => {
+  const [tooltip, setTooltip] = useState("");
+  const [selectedSnack, setSelectedSnack] = useState(null);
+
+  return (
+    <div className="flex flex-col items-center">
+      <h2 className="text-2xl font-bold mb-4">Explore Snacks Around the World 🌍</h2>
+      <div className="relative">
+        {tooltip && (
+          <motion.div
+            className="absolute bg-white text-sm px-3 py-2 rounded-lg shadow-md"
+            style={{ top: tooltip.y, left: tooltip.x }}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+          >
+            {tooltip.text}
+          </motion.div>
+        )}
+
+        <ComposableMap
+          projectionConfig={{ scale: 150 }}
+          width={800}
+          height={450}
+          style={{ width: "100%", height: "auto" }}
+        >
+          <Geographies geography={geoUrl}>
+            {({ geographies }) =>
+              geographies.map((geo) => (
+                <Geography
+                  key={geo.rsmKey}
+                  geography={geo}
+                  onMouseEnter={(e) => {
+                    e.target.style.fill = "#f39c12";
+                  }}
+                  onMouseLeave={(e) => {
+                    e.target.style.fill = "#E0E0E0";
+                  }}
+                  style={{
+                    default: { fill: "#E0E0E0", outline: "none" },
+                    hover: { fill: "#f39c12", outline: "none" },
+                    pressed: { fill: "#FFB347", outline: "none" },
+                  }}
+                />
+              ))
+            }
+          </Geographies>
+
+          {snackData.map(({ name, coordinates, snack, fact }) => (
+            <Marker key={name} coordinates={coordinates}>
+              <motion.text
+                textAnchor="middle"
+                y={-5}
+                className="cursor-pointer"
+                whileHover={{ scale: 1.3 }}
+                onMouseEnter={(e) =>
+                  setTooltip({ text: `${name}: ${snack}`, x: e.pageX - 50, y: e.pageY - 70 })
+                }
+                onMouseLeave={() => setTooltip("")}
+                onClick={() => setSelectedSnack({ name, snack, fact })}
+              >
+                📦
+              </motion.text>
+            </Marker>
+          ))}
+        </ComposableMap>
+
+        {/* Popup card */}
+        <AnimatePresence>
+          {selectedSnack && (
+            <motion.div
+              className="absolute top-20 left-1/2 transform -translate-x-1/2 bg-white shadow-lg rounded-2xl p-6 max-w-xs text-center z-50"
+              initial={{ opacity: 0, scale: 0.8 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.8 }}
+            >
+              <h3 className="text-lg font-bold mb-2">{selectedSnack.name}</h3>
+              <p className="text-2xl mb-2">{selectedSnack.snack}</p>
+              <p className="text-gray-600 text-sm mb-4">{selectedSnack.fact}</p>
+              <button
+                onClick={() => setSelectedSnack(null)}
+                className="bg-orange-500 text-white px-4 py-2 rounded-full hover:bg-orange-600"
+              >
+                Close
+              </button>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+    </div>
+  );
+};
+
+export default SnackVoyageMap;
